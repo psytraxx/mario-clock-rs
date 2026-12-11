@@ -45,7 +45,19 @@ esp-radio = { version = "=1.0.0-beta.1", features = [
 embassy-sync = "0.8.0"
 static_cell = "2.1.1"
 heapless = "0.9.4"
-esp-hub75 = { version = "0.18.0", features = ["esp32s3", "log"] }
+# circular-dma: the DMA free-runs the BCM chain with no per-plane interrupts,
+# so refresh is steady regardless of render load. iram: keep the hot path out
+# of flash-cache stalls.
+# reverse-row-order: scan bottom-up. The panel leaves a faint copy of the
+# previously scanned row on the next one; top-down, the scan wraps from row 63
+# (ground) to row 32 (sky) and draws a faint line mid-panel.
+esp-hub75 = { version = "0.18.0", features = [
+    "esp32s3",
+    "log",
+    "circular-dma",
+    "iram",
+    "reverse-row-order",
+] }
 embedded-graphics = "0.8.2"
 embedded-hal = "1.0.0"
 pcf8563 = { git = "https://github.com/invpt/pcf8563-rs.git", branch = "main" }

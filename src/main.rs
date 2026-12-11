@@ -46,9 +46,18 @@ esp_bootloader_esp_idf::esp_app_desc!();
 
 const ROWS: usize = 64;
 const COLS: usize = 64;
-const PLANES: usize = 4;
+/// Bit planes per colour channel. 6 gives 64 levels, enough for the RGB565
+/// sprite colours. Each extra plane halves the refresh rate: watch the
+/// `refresh=` boot log line.
+const PLANES: usize = 6;
 const NROWS: usize = compute_rows(ROWS);
-pub(crate) const PIXEL_CLOCK: Rate = Rate::from_mhz(10);
+/// HUB75 shift clock: 20 MHz gives ~155 Hz refresh at 6 planes. If the panel
+/// shows ghosting, wrong colours or noise, go back to 10 and set `PLANES` to 5.
+pub(crate) const PIXEL_CLOCK: Rate = Rate::from_mhz(20);
+/// Panel brightness, 0 = dark, 255 = full (64 = 25 %). Applied as the
+/// framebuffer's OE (on-time) window rather than by scaling colour values, so
+/// every bit plane's levels stay usable at any brightness.
+const BRIGHTNESS: u8 = 64;
 
 type FBType = DmaFrameBuffer<NROWS, COLS, PLANES>;
 type FrameBufferExchange = Signal<CriticalSectionRawMutex, &'static mut FBType>;
@@ -124,6 +133,9 @@ async fn main(spawner: Spawner) {
     println!("Framebuffer 0 initialized");
     let fb1 = mk_static!(FBType, FBType::new());
     println!("Framebuffer 1 initialized");
+    // Drawing leaves the OE window in place, so setting it once is enough.
+    fb0.set_brightness(BRIGHTNESS);
+    fb1.set_brightness(BRIGHTNESS);
 
     let hub75_peripherals = Hub75Peripherals {
         lcd_cam: peripherals.LCD_CAM,

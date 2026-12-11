@@ -6,22 +6,22 @@ use crate::{ROWS, mario::gfx::font::SUPER_MARIO_BROS_24PT};
 
 use embedded_graphics::{pixelcolor::Rgb888, prelude::*};
 
-/// Converts an RGB565 value to the framebuffer's RGB888 color, dimming it.
+/// Converts an RGB565 value to the framebuffer's RGB888 color.
 ///
-/// The `/ 4` on each channel is a deliberate brightness cut for the panel. It
-/// is applied to the 8-bit output rather than to the 5/6-bit input so the
-/// result keeps its gradation instead of collapsing to 3/4/3 bits.
+/// No dimming here: the panel is dimmed via the framebuffer's OE window (see
+/// `BRIGHTNESS` in `main.rs`). Scaling the values down would discard most of
+/// the bit-plane levels.
 pub(crate) const fn to_rgb888(color: u16) -> Rgb888 {
     let r5 = ((color >> 11) & 0x1F) as u8;
     let g6 = ((color >> 5) & 0x3F) as u8;
     let b5 = (color & 0x1F) as u8;
 
-    // Expand to full 8-bit range, then dim.
+    // Expand to full 8-bit range.
     let r8 = (r5 << 3) | (r5 >> 2);
     let g8 = (g6 << 2) | (g6 >> 4);
     let b8 = (b5 << 3) | (b5 >> 2);
 
-    Rgb888::new(r8 / 4, g8 / 4, b8 / 4)
+    Rgb888::new(r8, g8, b8)
 }
 
 /// The transparency key for sprite data.
