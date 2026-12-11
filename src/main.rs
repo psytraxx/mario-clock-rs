@@ -19,6 +19,7 @@ use esp_alloc::heap_allocator;
 use esp_backtrace as _;
 use esp_hal::{
     Blocking,
+    clock::CpuClock,
     gpio::Pin,
     i2c::master::{Config, I2c},
     interrupt::Priority,
@@ -89,7 +90,8 @@ async fn main(spawner: Spawner) {
 
     init_logger_from_env();
 
-    let peripherals = esp_hal::init(esp_hal::Config::default());
+    // esp-hal defaults the S3 to 80 MHz; run at the full 240.
+    let peripherals = esp_hal::init(esp_hal::Config::default().with_cpu_clock(CpuClock::max()));
     let software_interrupt = peripherals.FROM_CPU_INTR2;
 
     // --- RTC Initialization Start ---
