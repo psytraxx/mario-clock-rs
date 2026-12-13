@@ -19,6 +19,7 @@ use esp_alloc::heap_allocator;
 use esp_backtrace as _;
 use esp_hal::{
     Blocking,
+    clock::CpuClock,
     gpio::Pin,
     i2c::master::{Config, I2c},
     interrupt::Priority,
@@ -85,11 +86,12 @@ pub(crate) const DISPLAY_TIMEZONE: chrono_tz::Tz = chrono_tz::Europe::Zurich;
 
 #[esp_rtos::main]
 async fn main(spawner: Spawner) {
-    heap_allocator!(#[unsafe(link_section = ".dram2_uninit")] size: 73744);
+    heap_allocator!(#[unsafe(link_section = ".dram2_uninit")] size: 65552);
 
     init_logger_from_env();
 
-    let peripherals = esp_hal::init(esp_hal::Config::default());
+    // esp-hal defaults the S3 to 80 MHz; run at the full 240.
+    let peripherals = esp_hal::init(esp_hal::Config::default().with_cpu_clock(CpuClock::max()));
     let software_interrupt = peripherals.FROM_CPU_INTR2;
 
     // --- RTC Initialization Start ---
@@ -113,7 +115,7 @@ async fn main(spawner: Spawner) {
 
     let timg0 = TimerGroup::new(peripherals.TIMG0);
 
-    esp_rtos::start(timg0.timer0, peripherals.FROM_CPU_INTR0);
+    esp_rtos::start(timg0.timer0);
 
     println!(
         "display: {}x{} planes={} pclk={}MHz refresh={}Hz",
@@ -185,7 +187,6 @@ async fn main(spawner: Spawner) {
 
     esp_rtos::start_second_core(
         peripherals.CPU_CTRL,
-        peripherals.FROM_CPU_INTR1,
         app_core_stack,
         cpu1_fnctn,
     );
