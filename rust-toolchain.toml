@@ -1,2 +1,2 @@
 [toolchain]
-channel = "esp"
+channel = "esp-1.100"

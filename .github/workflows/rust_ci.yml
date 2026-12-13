@@ -30,10 +30,12 @@ jobs:
         uses: esp-rs/xtensa-toolchain@v1.7
         with:
           default: true
-          # Pinned: esp Rust >= 1.99 emits global_asm! blocks out of order, which
-          # splits xtensa-lx-rt 0.23's Reset and hangs the firmware at boot.
-          # Builds still pass on those versions, so CI would not catch it.
-          version: 1.95.0.0
+          # Pinned, under the name rust-toolchain.toml uses: esp Rust >= 1.99
+          # hung xtensa-lx-rt 0.23 at boot (fixed in 0.24, which needs 1.100).
+          # Builds pass either way, so CI would not catch a hang: flash any
+          # toolchain change before moving this.
+          version: 1.100.0.0
+          name: esp-1.100
           buildtargets: esp32s3
           ldproxy: false
       - name: Run sccache-cache

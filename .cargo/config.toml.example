@@ -8,7 +8,9 @@ WIFI_SSID = "YourNetworkSSID"
 WIFI_PSK = "YourWifiPassword"
 
 [build]
-rustflags = ["-C", "link-arg=-nostartfiles"]
+# Hot loops run from IRAM, which is writable and executable by design: tell
+# the linker so (Rust >= 1.100 shows its notes as warnings).
+rustflags = ["-C", "link-arg=-nostartfiles", "-C", "link-arg=-Wl,--no-warn-rwx-segments"]
 
 target = "xtensa-esp32s3-none-elf"
 

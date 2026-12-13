@@ -86,7 +86,7 @@ pub(crate) const DISPLAY_TIMEZONE: chrono_tz::Tz = chrono_tz::Europe::Zurich;
 
 #[esp_rtos::main]
 async fn main(spawner: Spawner) {
-    heap_allocator!(#[unsafe(link_section = ".dram2_uninit")] size: 73744);
+    heap_allocator!(#[unsafe(link_section = ".dram2_uninit")] size: 65552);
 
     init_logger_from_env();
 
@@ -115,7 +115,7 @@ async fn main(spawner: Spawner) {
 
     let timg0 = TimerGroup::new(peripherals.TIMG0);
 
-    esp_rtos::start(timg0.timer0, peripherals.FROM_CPU_INTR0);
+    esp_rtos::start(timg0.timer0);
 
     println!(
         "display: {}x{} planes={} pclk={}MHz refresh={}Hz",
@@ -187,7 +187,6 @@ async fn main(spawner: Spawner) {
 
     esp_rtos::start_second_core(
         peripherals.CPU_CTRL,
-        peripherals.FROM_CPU_INTR1,
         app_core_stack,
         cpu1_fnctn,
     );

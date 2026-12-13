@@ -8,9 +8,9 @@ rand = { version = "0.10.5", default-features = false, features = [
     "log",
     "alloc",
 ] }
-esp-hal = { version = "1.2.3", features = ["esp32s3", "log-04", "unstable"] }
+esp-hal = { version = "1.3.0", features = ["esp32s3", "log-04", "unstable"] }
 
-esp-rtos = { version = "0.4.0", features = [
+esp-rtos = { version = "0.5.0", features = [
     "embassy",
     "esp-alloc",
     "esp-radio",
@@ -18,23 +18,23 @@ esp-rtos = { version = "0.4.0", features = [
     "log-04",
 ] }
 
-esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32s3"] }
+esp-bootloader-esp-idf = { version = "0.7.0", features = ["esp32s3"] }
 log = "0.4.35"
 
 embassy-net = { version = "0.9.1", features = ["dhcpv4", "log", "udp", "dns"] }
-esp-alloc = "0.11.0"
-esp-backtrace = { version = "0.20.0", features = [
+esp-alloc = "0.12.0"
+esp-backtrace = { version = "0.21.0", features = [
     "esp32s3",
     "panic-handler",
     "println",
 ] }
-esp-println = { version = "0.18.0", features = ["esp32s3", "log-04"] }
+esp-println = { version = "0.19.0", features = ["esp32s3", "log-04"] }
 # for more networking protocol support see https://crates.io/crates/edge-net
 embassy-executor = { version = "0.10.0", features = ["log"] }
 embassy-time = { version = "0.5.2", features = ["log"] }
 # Pinned exactly: esp-radio is pre-1.0 and its API still shifts between betas,
 # which would break the wifi task on an unattended bump.
-esp-radio = { version = "=1.0.0-beta.1", features = [
+esp-radio = { version = "=1.0.0-rc.0", features = [
     "esp-alloc",
     "esp32s3",
     "log-04",
@@ -42,7 +42,7 @@ esp-radio = { version = "=1.0.0-beta.1", features = [
     "wifi",
 ] }
 
-embassy-sync = "0.8.0"
+embassy-sync = "0.9.0"
 static_cell = "2.1.1"
 heapless = "0.9.4"
 # circular-dma: the DMA free-runs the BCM chain with no per-plane interrupts,
@@ -51,7 +51,7 @@ heapless = "0.9.4"
 # reverse-row-order: scan bottom-up. The panel leaves a faint copy of the
 # previously scanned row on the next one; top-down, the scan wraps from row 63
 # (ground) to row 32 (sky) and draws a faint line mid-panel.
-esp-hub75 = { version = "0.18.0", features = [
+esp-hub75 = { version = "0.19.0", features = [
     "esp32s3",
     "log",
     "circular-dma",
